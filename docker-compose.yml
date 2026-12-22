@@ -1,0 +1,19 @@
+services:
+  bibliodesk:
+    build: .
+    container_name: bibliodesk
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      DB_PATH: "/data/library.db"
+      DAILY_FINE_RATE: "10.0"
+      DEFAULT_LOAN_DAYS: "14"
+      SESSION_TTL_HOURS: "24"
+    volumes:
+      - bibliodesk_data:/data
+    restart: unless-stopped
+
+volumes:
+  bibliodesk_data:

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioDesk — Library Management System</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>BiblioDesk</h1>
+          <span>Library Management System</span>
+        </div>
+      </div>
+      <h2>Sign in to continue</h2>
+      <p class="subtitle">Access catalog, members, and circulation tools.</p>
+
+      <form id="loginForm" class="login-form">
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="loginUsername" class="input" required autocomplete="username" placeholder="Enter username" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" class="input" required autocomplete="current-password" placeholder="Enter password" />
+        </label>
+        <p class="login-error hidden" id="loginError"></p>
+        <button type="submit" class="btn btn-primary login-btn" id="loginSubmitBtn">Sign In</button>
+      </form>
+
+      <div class="demo-creds">
+        <span class="demo-label">Demo Accounts (click to fill):</span>
+        <div class="demo-buttons">
+          <button type="button" class="demo-pill" data-user="admin" data-pass="admin123">
+            <strong>Admin</strong> · admin / admin123
+          </button>
+          <button type="button" class="demo-pill" data-user="staff" data-pass="staff123">
+            <strong>Staff</strong> · staff / staff123
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>BiblioDesk</h1>
+          <span>Library Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-tab="books">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          Books
+        </button>
+        <button class="nav-item" data-tab="members">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          Members
+        </button>
+        <button class="nav-item" data-tab="loans">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          Issue &amp; Return
+        </button>
+        <button class="nav-item" data-tab="overdue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Overdue
+          <span class="nav-badge hidden" id="overdueBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="reservations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Reservations
+          <span class="nav-badge badge-amber hidden" id="reservationsBadge">0</span>
+        </button>
+        <button class="nav-item hidden" data-tab="users" id="usersNavItem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Staff Accounts
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-info">
+            <strong id="currentUserName">—</strong>
+            <span class="role-pill" id="currentUserRole">—</span>
+          </div>
+          <div class="user-actions">
+            <button class="btn-user-action" id="changePasswordBtn" title="Change password">Password</button>
+            <button class="btn-logout" id="logoutBtn" title="Sign out">Logout</button>
+          </div>
+        </div>
+        <p class="fine-note muted">Late fine: ₹10 / day · Default loan: 14d</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p class="subtitle" id="pageSubtitle">Overview of your library catalog, members, and loans</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn topbar-icon" id="shortcutsBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </button>
+          <button class="icon-btn topbar-icon" id="themeToggleBtn" title="Toggle dark mode (D)" aria-label="Toggle dark mode">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+          <button class="btn btn-secondary" id="quickAddBookBtn">+ Add Book</button>
+          <button class="btn btn-primary" id="quickIssueBtn">Issue Book</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard Tab -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Circulation</h3>
+                <button class="link-btn" data-goto="loans">View all</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Book</th>
+                      <th>Member</th>
+                      <th>Due Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentLoansBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Collection by Genre</h3>
+              </div>
+              <div id="genreChart" class="genre-chart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Books Tab -->
+        <section id="tab-books" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <input type="search" id="bookSearch" class="input" placeholder="Search by title, author, ISBN, or shelf..." />
+              <select id="genreFilter" class="input select">
+                <option value="all">All Genres</option>
+              </select>
+              <select id="availabilityFilter" class="input select">
+                <option value="">All Status</option>
+                <option value="available">Available</option>
+                <option value="out">Out of Stock</option>
+              </select>
+              <button class="btn btn-secondary" id="exportBooksBtn">Export CSV</button>
+              <button class="btn btn-primary" id="addBookBtn">+ Add Book</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title &amp; Author</th>
+                    <th>ISBN</th>
+                    <th>Genre</th>
+                    <th>Shelf</th>
+                    <th>Copies</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="booksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Members Tab -->
+        <section id="tab-members" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <input type="search" id="memberSearch" class="input" placeholder="Search by name, email, phone, or member ID..." />
+              <button class="btn btn-primary" id="addMemberBtn">+ Add Member</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Member ID</th>
+                    <th>Contact</th>
+                    <th>Joined</th>
+                    <th>Active Loans</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="membersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loans Tab -->
+        <section id="tab-loans" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <input type="search" id="loanSearch" class="input" placeholder="Search by book title, author, or member..." />
+              <select id="loanStatusFilter" class="input select">
+                <option value="all">All Loans</option>
+                <option value="active">Active</option>
+                <option value="overdue">Overdue</option>
+                <option value="returned">Returned</option>
+              </select>
+              <button class="btn btn-secondary" id="exportLoansBtn">Export CSV</button>
+              <button class="btn btn-secondary" id="printLoansBtn">Print Report</button>
+              <button class="btn btn-primary" id="issueBookBtn">+ Issue Book</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Issued</th>
+                    <th>Due Date</th>
+                    <th>Fine</th>
+                    <th>Status</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="loansTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overdue Tab -->
+        <section id="tab-overdue" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>Overdue Returns</h3>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="badge badge-danger" id="overdueSummary">0 overdue</span>
+                <button class="btn btn-secondary btn-sm" id="printOverdueBtn">Print Report</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Due Date</th>
+                    <th>Days Late</th>
+                    <th>Accrued Fine</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overdueTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reservations Tab -->
+        <section id="tab-reservations" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <input type="search" id="reservationSearch" class="input" placeholder="Search by book title, author, or member..." />
+              <select id="reservationStatusFilter" class="input select">
+                <option value="all">All Status</option>
+                <option value="waiting">Waiting</option>
+                <option value="fulfilled">Fulfilled</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-primary" id="addReservationBtn">+ Reserve Book</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Reserved On</th>
+                    <th>Availability</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reservationsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Staff Accounts Tab (Admin only) -->
+        <section id="tab-users" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <div style="flex:1">
+                <h3 style="margin:0;font-size:1rem;">Librarian &amp; Staff Accounts</h3>
+                <span class="cell-sub">Only admins can create/remove accounts or delete books and members.</span>
+              </div>
+              <button class="btn btn-primary" id="addUserBtn">+ Add Account</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Book Modal -->
+  <div class="modal-backdrop hidden" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookModalTitle">Add New Book</h3>
+        <button class="icon-btn" data-close="bookModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="bookForm" class="modal-body">
+        <input type="hidden" id="bookId" />
+        <div class="form-grid">
+          <label class="field full">
+            <span>Title *</span>
+            <input type="text" id="bookTitle" class="input" required placeholder="e.g. Clean Code" />
+          </label>
+          <label class="field">
+            <span>Author *</span>
+            <input type="text" id="bookAuthor" class="input" required placeholder="e.g. Robert C. Martin" />
+          </label>
+          <label class="field">
+            <span>ISBN *</span>
+            <input type="text" id="bookIsbn" class="input" required placeholder="978-..." />
+          </label>
+          <label class="field">
+            <span>Genre *</span>
+            <input type="text" id="bookGenre" class="input" required list="genreOptions" placeholder="Technology" />
+            <datalist id="genreOptions">
+              <option value="Fiction"></option>
+              <option value="Technology"></option>
+              <option value="Science"></option>
+              <option value="History"></option>
+              <option value="Self-Help"></option>
+              <option value="Biography"></option>
+              <option value="Business"></option>
+            </datalist>
+          </label>
+          <label class="field">
+            <span>Published Year</span>
+            <input type="number" id="bookYear" class="input" min="1000" max="2100" placeholder="2024" />
+          </label>
+          <label class="field">
+            <span>Total Copies *</span>
+            <input type="number" id="bookCopies" class="input" min="1" value="1" required />
+          </label>
+          <label class="field">
+            <span>Shelf Location</span>
+            <input type="text" id="bookShelf" class="input" placeholder="e.g. A-101" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="bookModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBookBtn">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Member Modal -->
+  <div class="modal-backdrop hidden" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="memberModalTitle">Add New Member</h3>
+        <button class="icon-btn" data-close="memberModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="memberForm" class="modal-body">
+        <input type="hidden" id="memberId" />
+        <div class="form-grid">
+          <label class="field full">
+            <span>Full Name *</span>
+            <input type="text" id="memberName" class="input" required placeholder="e.g. Aarav Sharma" />
+          </label>
+          <label class="field full">
+            <span>Email *</span>
+            <input type="email" id="memberEmail" class="input" required placeholder="name@example.com" />
+          </label>
+          <label class="field">
+            <span>Phone</span>
+            <input type="tel" id="memberPhone" class="input" placeholder="9876543210" />
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="memberStatus" class="input select">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="memberModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Book Modal -->
+  <div class="modal-backdrop hidden" id="issueModal" role="dialog" aria-modal="true" aria-labelledby="issueModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="issueModalTitle">Issue a Book</h3>
+        <button class="icon-btn" data-close="issueModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="issueForm" class="modal-body">
+        <div class="form-grid">
+          <label class="field full">
+            <span>Select Book *</span>
+            <select id="issueBookSelect" class="input select" required></select>
+          </label>
+          <label class="field full">
+            <span>Select Member *</span>
+            <select id="issueMemberSelect" class="input select" required></select>
+          </label>
+          <label class="field">
+            <span>Due Date *</span>
+            <input type="date" id="issueDueDate" class="input" required />
+          </label>
+          <label class="field">
+            <span>Notes (optional)</span>
+            <input type="text" id="issueNotes" class="input" placeholder="Condition or reminder" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="issueModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add User Modal (Admin only) -->
+  <div class="modal-backdrop hidden" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Add Staff Account</h3>
+        <button class="icon-btn" data-close="userModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="userForm" class="modal-body">
+        <div class="form-grid">
+          <label class="field full">
+            <span>Full Name *</span>
+            <input type="text" id="userFullName" class="input" required placeholder="e.g. Meera Iyer" />
+          </label>
+          <label class="field">
+            <span>Username *</span>
+            <input type="text" id="userUsername" class="input" required placeholder="e.g. meera" />
+          </label>
+          <label class="field">
+            <span>Role *</span>
+            <select id="userRole" class="input select">
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <label class="field full">
+            <span>Password * (min 6 characters)</span>
+            <input type="password" id="userPassword" class="input" required minlength="6" placeholder="••••••••" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="userModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop hidden" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="shortcutsModalTitle">Keyboard Shortcuts</h3>
+        <button class="icon-btn" data-close="shortcutsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-list">
+          <div class="shortcut-row"><span>Focus search bar</span><kbd>/</kbd></div>
+          <div class="shortcut-row"><span>Search (from anywhere)</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd></span></div>
+          <div class="shortcut-row"><span>Switch tabs</span><span><kbd>1</kbd> – <kbd>7</kbd></span></div>
+          <div class="shortcut-row"><span>Add new book</span><kbd>B</kbd></div>
+          <div class="shortcut-row"><span>Add new member</span><kbd>M</kbd></div>
+          <div class="shortcut-row"><span>Issue a book</span><kbd>I</kbd></div>
+          <div class="shortcut-row"><span>Toggle dark mode</span><kbd>D</kbd></div>
+          <div class="shortcut-row"><span>Show this guide</span><kbd>?</kbd></div>
+          <div class="shortcut-row"><span>Close modal</span><kbd>Esc</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reserve Book Modal -->
+  <div class="modal-backdrop hidden" id="reservationModal" role="dialog" aria-modal="true" aria-labelledby="reservationModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="reservationModalTitle">Reserve a Book (Waitlist)</h3>
+        <button class="icon-btn" data-close="reservationModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="reservationForm" class="modal-body">
+        <div class="form-grid">
+          <label class="field full">
+            <span>Select Book *</span>
+            <select id="resBookSelect" class="input select" required></select>
+          </label>
+          <label class="field full">
+            <span>Select Member *</span>
+            <select id="resMemberSelect" class="input select" required></select>
+          </label>
+          <label class="field full">
+            <span>Notes (optional)</span>
+            <input type="text" id="resNotes" class="input" placeholder="e.g. Notify by phone when available" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="reservationModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Waitlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Member Borrowing History Modal -->
+  <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="historyModalTitle">Borrowing History</h3>
+          <p class="subtitle" id="historyModalSubtitle">—</p>
+        </div>
+        <button class="icon-btn" data-close="historyModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="history-stats" id="historyStats"></div>
+        <h4 class="history-section-title">Loans</h4>
+        <div class="table-wrap history-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Issued</th>
+                <th>Due Date</th>
+                <th>Returned</th>
+                <th>Fine</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyLoansBody"></tbody>
+          </table>
+        </div>
+        <h4 class="history-section-title" style="margin-top:1.1rem;">Reservations</h4>
+        <div class="table-wrap history-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Reserved On</th>
+                <th>Notes</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyReservationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-backdrop hidden" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="passwordModalTitle">Change Password</h3>
+        <button class="icon-btn" data-close="passwordModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="passwordForm" class="modal-body">
+        <div class="form-grid">
+          <label class="field full">
+            <span>Current Password *</span>
+            <input type="password" id="currentPasswordInput" class="input" required autocomplete="current-password" />
+          </label>
+          <label class="field full">
+            <span>New Password * (min 6 chars)</span>
+            <input type="password" id="newPasswordInput" class="input" required minlength="6" autocomplete="new-password" />
+          </label>
+          <label class="field full">
+            <span>Confirm New Password *</span>
+            <input type="password" id="confirmPasswordInput" class="input" required minlength="6" autocomplete="new-password" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="passwordModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Loan Receipt Modal -->
+  <div class="modal-backdrop hidden" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header no-print">
+        <h3 id="receiptModalTitle">Loan Receipt</h3>
+        <button class="icon-btn" data-close="receiptModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-sheet" id="receiptContent"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-secondary" data-close="receiptModal">Close</button>
+          <button type="button" class="btn btn-primary" id="printReceiptBtn">Print Receipt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
